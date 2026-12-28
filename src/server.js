@@ -162,13 +162,15 @@ app.get('/auth/status', (req, res) => {
 
 if (hasGoogleOAuth) {
   app.get('/auth/google', (req, res, next) => {
-    const state = req.query.state === 'admin' ? 'admin' : 'user';
-    passport.authenticate('google', {
-      scope: ['profile', 'email'],
-      state,
-      prompt: 'select_account'
-    })(req, res, next);
-  });
+  app.get('/auth/google', (req, res, next) => {
+  const state = req.query.state === 'admin' ? 'admin' : 'user';
+
+  passport.authenticate('google', {
+    scope: ['openid', 'profile', 'email'],
+    state: state,
+    prompt: 'select_account'
+  })(req, res, next);
+});
 
   app.get(
     '/auth/google/callback',
