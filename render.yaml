@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: sweat-flexy-dz
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RECEIVER_WALLET
+        value: a46f200b5b24f415ed5cae1224e1f8a42fd86b95934250fea76923d778e7b153
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
