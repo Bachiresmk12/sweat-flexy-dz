@@ -67,7 +67,7 @@ if (hasGoogleOAuth) {
     process.env.GOOGLE_CALLBACK_URL ||
     (process.env.RENDER_EXTERNAL_URL
       ? `${process.env.RENDER_EXTERNAL_URL}/auth/google/callback`
-      : 'http://localhost:3000/auth/google/callback');
+      : 'https://sweat-flexy-dz-2.onrender.com/auth/google/callback');
 
   passport.use(
     new GoogleStrategy(
