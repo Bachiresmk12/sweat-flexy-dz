@@ -48,8 +48,8 @@ async function checkAdminSession() {
     } else if (data.authenticated && data.user?.email) {
       els.adminLoginAlert.textContent =
         getLang() === 'ar'
-          ? `أنت مسجل حالياً بحساب ${data.user.email}. لوحة التحكم مخصصة فقط لحساب lotfiesmk@gmail.com`
-          : `Signed in as ${data.user.email}. Control panel is restricted to lotfiesmk@gmail.com`;
+          ? `الحساب (${data.user.email}) غير مصرح له بالدخول إلى لوحة التحكم.`
+          : `Account (${data.user.email}) is not authorized to access the control panel.`;
       els.adminLoginAlert.classList.remove('hidden');
     }
   }

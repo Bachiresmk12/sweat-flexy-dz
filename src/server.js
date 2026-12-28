@@ -5,6 +5,7 @@ import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import QRCode from 'qrcode';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -13,6 +14,7 @@ import {
   getUserById,
   createOrder,
   getUserOrders,
+  getRecentPublicOrders,
   getAllOrders,
   updateOrderStatus,
   getStats,
@@ -90,14 +92,23 @@ if (hasGoogleOAuth) {
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'lotfiesmk@gmail.com').trim().toLowerCase();
+const ADMIN_EMAIL_HASH =
+  process.env.ADMIN_EMAIL_HASH ||
+  (process.env.ADMIN_EMAIL
+    ? crypto.createHash('sha256').update(process.env.ADMIN_EMAIL.trim().toLowerCase()).digest('hex')
+    : '74540f07c389f8f74227fbe971b4b5efe4876a02a70ba07cbf90205964de986f');
 
 function getSessionUser(req) {
   return req.user || (req.session.userId ? getUserById(req.session.userId) : null);
 }
 
 function isAdminUser(user) {
-  return Boolean(user && user.email && user.email.trim().toLowerCase() === ADMIN_EMAIL);
+  if (!user || !user.email) return false;
+  const emailHash = crypto
+    .createHash('sha256')
+    .update(user.email.trim().toLowerCase())
+    .digest('hex');
+  return emailHash === ADMIN_EMAIL_HASH;
 }
 
 // Auth middleware
@@ -114,7 +125,7 @@ function requireAdmin(req, res, next) {
   const user = getSessionUser(req);
   if (!isAdminUser(user)) {
     return res.status(403).json({
-      error: `Admin access restricted to ${ADMIN_EMAIL}`
+      error: 'Admin access denied'
     });
   }
   req.currentUser = user;
@@ -264,6 +275,11 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Failed to create order' });
   }
+});
+
+app.get('/api/orders/recent', (req, res) => {
+  const orders = getRecentPublicOrders(15);
+  res.json({ orders });
 });
 
 app.get('/api/orders/my', requireAuth, (req, res) => {

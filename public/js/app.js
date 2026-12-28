@@ -30,6 +30,8 @@ const els = {
   copyWalletBtn: document.getElementById('copyWalletBtn'),
   submitOrderBtn: document.getElementById('submitOrderBtn'),
   globalAlert: document.getElementById('globalAlert'),
+  recentOrdersBody: document.getElementById('recentOrdersBody'),
+  myOrdersSection: document.getElementById('myOrdersSection'),
   myOrdersBody: document.getElementById('myOrdersBody')
 };
 
@@ -78,6 +80,7 @@ async function fetchAuthStatus() {
 function renderAuthUI() {
   if (state.user) {
     els.authGateBanner.classList.add('hidden');
+    els.myOrdersSection.classList.remove('hidden');
     if (state.user.walletAddress && !els.senderWalletInput.value) {
       els.senderWalletInput.value = state.user.walletAddress;
     }
@@ -97,6 +100,7 @@ function renderAuthUI() {
     });
   } else {
     els.authGateBanner.classList.remove('hidden');
+    els.myOrdersSection.classList.add('hidden');
     els.navAuthArea.innerHTML = `
       <button type="button" class="btn btn-google btn-sm" id="navLoginBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>
@@ -142,6 +146,40 @@ async function recalculate() {
     els.sumAmountDzd.textContent = `${data.amountDzd} DZD`;
     els.sumTotalSweat.textContent = `${data.sweatAmount} SWEAT`;
   }
+}
+
+async function fetchRecentOrders() {
+  const res = await fetch('/api/orders/recent');
+  if (!res.ok) return;
+  const data = await res.json();
+  renderRecentOrders(data.orders || []);
+}
+
+function renderRecentOrders(orders) {
+  if (!orders.length) {
+    els.recentOrdersBody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align: center; color: var(--muted);">${t('noOrders')}</td>
+      </tr>
+    `;
+    return;
+  }
+
+  els.recentOrdersBody.innerHTML = orders
+    .map(
+      (o) => `
+      <tr>
+        <td class="mono"><strong>${o.order_code}</strong></td>
+        <td style="text-transform: capitalize; font-weight: 700;">${o.operator}</td>
+        <td class="mono">${o.masked_phone}</td>
+        <td><strong>${o.amount_dzd} DZD</strong></td>
+        <td class="mono"><strong>${o.sweat_amount} SWEAT</strong></td>
+        <td>${formatStatusBadge(o.status)}</td>
+        <td>${new Date(o.created_at + 'Z').toLocaleString()}</td>
+      </tr>
+    `
+    )
+    .join('');
 }
 
 async function fetchMyOrders() {
@@ -190,6 +228,7 @@ els.langToggleBtn.addEventListener('click', () => {
   setLang(next);
   updateLangButton();
   renderAuthUI();
+  fetchRecentOrders();
   if (state.user) fetchMyOrders();
 });
 
@@ -288,7 +327,7 @@ els.submitOrderBtn.addEventListener('click', async () => {
         'success'
       );
       els.phoneInput.value = '';
-      await fetchMyOrders();
+      await Promise.all([fetchRecentOrders(), fetchMyOrders()]);
     }
   } finally {
     els.submitOrderBtn.disabled = false;
@@ -301,3 +340,4 @@ applyLanguage();
 updateLangButton();
 fetchAuthStatus();
 fetchRates();
+fetchRecentOrders();

@@ -230,8 +230,33 @@
         </section>
       </div>
 
+      <!-- Public Recent Platform Transactions -->
+      <section class="card" id="recentOrdersSection" style="margin-top: 24px;">
+        <h2 class="card-title" data-i18n="recentOrdersTitle">آخر المعاملات على المنصة</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colCode">رقم الطلب</th>
+                <th data-i18n="colOperator">الشبكة</th>
+                <th data-i18n="colPhone">رقم الهاتف</th>
+                <th data-i18n="colAmount">المبلغ (دج)</th>
+                <th data-i18n="colSweat">العملات (SWEAT)</th>
+                <th data-i18n="colStatus">الحالة</th>
+                <th data-i18n="colDate">التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="recentOrdersBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--muted);" data-i18n="noOrders">لا توجد معاملات بعد.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- User's Orders History -->
-      <section class="card" id="myOrdersSection" style="margin-top: 24px;">
+      <section class="card hidden" id="myOrdersSection" style="margin-top: 24px;">
         <h2 class="card-title" data-i18n="myOrdersTitle">معاملاتي السابقة</h2>
         <div class="table-wrap">
           <table>

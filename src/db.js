@@ -144,6 +144,30 @@ export function getUserOrders(userId) {
   return db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(userId);
 }
 
+export function getRecentPublicOrders(limit = 15) {
+  const rows = db
+    .prepare(
+      `SELECT order_code, operator, phone_number, amount_dzd, sweat_amount, status, created_at
+       FROM orders
+       ORDER BY id DESC
+       LIMIT ?`
+    )
+    .all(limit);
+
+  return rows.map((r) => ({
+    order_code: r.order_code,
+    operator: r.operator,
+    masked_phone:
+      r.phone_number && r.phone_number.length >= 6
+        ? `${r.phone_number.slice(0, 4)}****${r.phone_number.slice(-2)}`
+        : '**********',
+    amount_dzd: r.amount_dzd,
+    sweat_amount: r.sweat_amount,
+    status: r.status,
+    created_at: r.created_at
+  }));
+}
+
 export function getAllOrders({ status = '', search = '' } = {}) {
   let query = 'SELECT * FROM orders WHERE 1=1';
   const params = [];
