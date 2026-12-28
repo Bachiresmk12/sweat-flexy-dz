@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SweatFlexy DZ — تحويل Sweatcoin إلى فليكسي الجزائر</title>
+  <link rel="icon" href="/images/sweatcoin-logo.jpeg" type="image/jpeg" />
+  <meta name="description" content="منصة تبادل عملة Sweatcoin الافتراضية إلى رصيد الهاتف النقال فليكسي (موبيليس، جيزي، أوريدو) في الجزائر بسعر البورصة." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/images/sweatcoin-logo.jpeg" alt="Sweatcoin Logo" />
+        <div class="brand-text">
+          <strong data-i18n="brandName">SweatFlexy DZ</strong>
+          <span data-i18n="brandTag">تحويل Sweatcoin إلى فليكسي الجزائر</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="rate-pill" id="navRatePill">
+          <span>1 SWEAT ≈</span>
+          <strong id="navSweatPrice">$0.0065</strong>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm" id="langToggleBtn">English</button>
+        <a href="/admin.html" class="btn btn-outline btn-sm" data-i18n="adminPanel">لوحة التحكم</a>
+
+        <div id="navAuthArea">
+          <button type="button" class="btn btn-google btn-sm" id="navLoginBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>
+            <span data-i18n="loginGmail">تسجيل الدخول عبر Gmail</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-card">
+        <h1 data-i18n="heroTitle">حوّل عملات Sweatcoin إلى رصيد فليكسي فوراً</h1>
+        <p data-i18n="heroDesc">
+          استبدل رصيدك من محفظة Sweat Wallet المشفرة إلى رصيد الهاتف النقال (موبيليس، جيزي، أوريدو) بسعر البورصة المباشر ابتداءً من 100 دج.
+        </p>
+        <div class="hero-highlights">
+          <div class="highlight-item">
+            <strong data-i18n="statMin">100 دج+</strong>
+            <span data-i18n="statMinLabel">الحد الأدنى للتحويل</span>
+          </div>
+          <div class="highlight-item">
+            <strong data-i18n="statUsdFee">+0.20$</strong>
+            <span data-i18n="statUsdFeeLabel">رسوم المنصة</span>
+          </div>
+          <div class="highlight-item">
+            <strong data-i18n="statDzdFee">+10 دج</strong>
+            <span data-i18n="statDzdFeeLabel">رسوم التحويل والفليكسي</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <div class="media-box">
+          <img src="/images/promo-banner.jpeg" alt="Sweatcoin to Dinar" />
+          <div class="media-caption" data-i18n="mediaPromo">تحويل نقاط المشي Sweatcoin إلى دينار وفليكسي</div>
+        </div>
+        <div class="media-box">
+          <img src="/images/operators.webp" alt="Ooredoo Djezzy Mobilis" />
+          <div class="media-caption" data-i18n="mediaOps">ندعم موبيليس، جيزي وأوريدو</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Exchange Workspace -->
+  <main class="exchange-section">
+    <div class="container">
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <div class="exchange-grid">
+        <!-- Left Card: User Form -->
+        <section class="card">
+          <h2 class="card-title">
+            <span class="step-badge">1</span>
+            <span data-i18n="formTitle">بيانات التحويل</span>
+          </h2>
+
+          <div id="authGateBanner" class="auth-gate">
+            <p data-i18n="authGateText">يرجى تسجيل الدخول بحساب Google / Gmail للمتابعة وإرسال الطلب.</p>
+            <button type="button" class="btn btn-google btn-sm" id="gateLoginBtn" data-i18n="loginGmail">
+              تسجيل الدخول عبر Gmail
+            </button>
+          </div>
+
+          <form id="exchangeForm">
+            <div class="form-group">
+              <label for="senderWalletInput" data-i18n="walletLabel">رابط أو عنوان محفظة Sweat Wallet المشفرة الخاصة بك</label>
+              <input
+                type="text"
+                id="senderWalletInput"
+                class="form-control mono"
+                data-i18n-placeholder="walletPlaceholder"
+                placeholder="أدخل رابط أو عنوان محفظة Sweat Wallet المشفرة..."
+                required
+              />
+              <div class="hint-text" data-i18n="walletHint">سيتم حفظ رابط محفظتك لتسهيل المعاملات القادمة.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="amountDzdInput" data-i18n="amountLabel">المبلغ المطلوب (بالدينار الجزائري - دج)</label>
+              <input
+                type="number"
+                id="amountDzdInput"
+                class="form-control"
+                min="100"
+                step="10"
+                value="200"
+                required
+              />
+              <div class="amount-chips">
+                <button type="button" class="chip-btn" data-amount="100">100 دج</button>
+                <button type="button" class="chip-btn active" data-amount="200">200 دج</button>
+                <button type="button" class="chip-btn" data-amount="500">500 دج</button>
+                <button type="button" class="chip-btn" data-amount="1000">1000 دج</button>
+                <button type="button" class="chip-btn" data-amount="2000">2000 دج</button>
+              </div>
+              <div class="hint-text" data-i18n="amountHint">يبدأ إرسال الرصيد من 100 دج إلى ما فوق.</div>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="operatorLabel">اختر شركة الهاتف النقال</label>
+              <div class="operator-grid">
+                <button type="button" class="operator-card selected" data-op="mobilis" id="opMobilis">
+                  <span class="op-dot" style="background: var(--mobilis);"></span>
+                  <strong>Mobilis</strong>
+                  <small>موبيليس (06)</small>
+                </button>
+                <button type="button" class="operator-card" data-op="djezzy" id="opDjezzy">
+                  <span class="op-dot" style="background: var(--djezzy);"></span>
+                  <strong>Djezzy</strong>
+                  <small>جيزي (07)</small>
+                </button>
+                <button type="button" class="operator-card" data-op="ooredoo" id="opOoredoo">
+                  <span class="op-dot" style="background: var(--ooredoo);"></span>
+                  <strong>Ooredoo</strong>
+                  <small>أوريدو (05)</small>
+                </button>
+              </div>
+              <input type="hidden" id="operatorInput" value="mobilis" />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="phoneInput" data-i18n="phoneLabel">رقم الهاتف النقال</label>
+              <input
+                type="tel"
+                id="phoneInput"
+                class="form-control mono"
+                data-i18n-placeholder="phonePlaceholder"
+                placeholder="مثال: 0661234567"
+                maxlength="10"
+                required
+              />
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Card: Live Summary & Receiver Wallet -->
+        <section class="card">
+          <h2 class="card-title">
+            <span class="step-badge">2</span>
+            <span data-i18n="summaryTitle">ملخص الحساب والدفع</span>
+          </h2>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <span data-i18n="marketPrice">سعر SWEAT في البورصة</span>
+              <strong id="sumSweatPrice">$0.0065</strong>
+            </div>
+            <div class="summary-row">
+              <span data-i18n="usdDzdRate">سعر الصرف (1 دولار)</span>
+              <strong id="sumUsdDzd">135 DZD</strong>
+            </div>
+            <div class="summary-row">
+              <span data-i18n="requestedCredit">رصيد الفليكسي المطلوب</span>
+              <strong id="sumAmountDzd">200 DZD</strong>
+            </div>
+            <div class="summary-row">
+              <span data-i18n="flexyFee">رسوم التحويل والفليكسي</span>
+              <strong id="sumFlexyFee">+10 DZD</strong>
+            </div>
+            <div class="summary-row">
+              <span data-i18n="platformFee">رسوم المنصة الإضافية</span>
+              <strong id="sumPlatformFee">+$0.20</strong>
+            </div>
+          </div>
+
+          <div class="sweat-total-box">
+            <span data-i18n="totalSweatToSend">الكمية المطلوبة للإرسال (SWEAT)</span>
+            <strong id="sumTotalSweat">270.09 SWEAT</strong>
+          </div>
+
+          <div class="wallet-box">
+            <div class="wallet-box-header">
+              <span data-i18n="receiverWalletTitle">أرسل عملات Sweat Coins إلى هذا الحساب</span>
+              <button type="button" class="btn btn-outline btn-sm" id="copyWalletBtn" data-i18n="copyBtn">
+                نسخ العنوان
+              </button>
+            </div>
+            <code class="wallet-address-code" id="receiverWalletCode">
+              a46f200b5b24f415ed5cae1224e1f8a42fd86b95934250fea76923d778e7b153
+            </code>
+            <div class="qr-wrap">
+              <img id="receiverQrImg" src="" alt="Receiver Sweat Wallet QR" />
+              <p data-i18n="qrHelp">
+                انسخ عنوان المحفظة المشفرة أعلاه أو امسح رمز QR وأرسل المبلغ الدقيق من عملات SWEAT، ثم اضغط على زر "تم" بالأسفل.
+              </p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width: 100%; padding: 14px; font-size: 1.05rem;">
+            <span data-i18n="doneBtn">تم — أرسلت العملات</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- User's Orders History -->
+      <section class="card" id="myOrdersSection" style="margin-top: 24px;">
+        <h2 class="card-title" data-i18n="myOrdersTitle">معاملاتي السابقة</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colCode">رقم الطلب</th>
+                <th data-i18n="colOperator">الشبكة</th>
+                <th data-i18n="colPhone">رقم الهاتف</th>
+                <th data-i18n="colAmount">المبلغ (دج)</th>
+                <th data-i18n="colSweat">العملات (SWEAT)</th>
+                <th data-i18n="colStatus">الحالة</th>
+                <th data-i18n="colDate">التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="myOrdersBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--muted);" data-i18n="noOrders">لا توجد معاملات بعد.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Gmail Sign-In Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 data-i18n="modalGmailTitle">تسجيل الدخول عبر Google / Gmail</h3>
+        <button type="button" class="close-btn" id="closeLoginModal">&times;</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;" data-i18n="modalGmailDesc">
+        أدخل بريدك الإلكتروني (Gmail) للدخول إلى حسابك وحفظ معاملاتك.
+      </p>
+
+      <div id="googleOauthWrap" class="hidden" style="margin-bottom: 14px;">
+        <a href="/auth/google" class="btn btn-google" style="width: 100%;" data-i18n="googleOauthBtn">
+          المتابعة باستخدام Google
+        </a>
+        <div style="text-align: center; margin: 12px 0; color: var(--muted); font-size: 0.82rem;">— OR —</div>
+      </div>
+
+      <form id="demoLoginForm">
+        <div class="form-group">
+          <label for="loginEmail" data-i18n="modalEmailLabel">البريد الإلكتروني (Gmail)</label>
+          <input type="email" id="loginEmail" class="form-control mono" placeholder="example@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginName" data-i18n="modalNameLabel">الاسم الكامل</label>
+          <input type="text" id="loginName" class="form-control" placeholder="أحمد / Ahmed" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="modalSubmit">
+          دخول عبر Gmail
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      SweatFlexy DZ &copy; 2026 — Sweatcoin to Mobilis / Djezzy / Ooredoo Flexy Platform
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

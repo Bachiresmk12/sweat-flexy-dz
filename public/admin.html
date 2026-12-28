@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الإدارة — SweatFlexy DZ</title>
+  <link rel="icon" href="/images/sweatcoin-logo.jpeg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/images/sweatcoin-logo.jpeg" alt="Sweatcoin Logo" />
+        <div class="brand-text">
+          <strong data-i18n="brandName">SweatFlexy DZ</strong>
+          <span data-i18n="adminPanel">لوحة التحكم</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="langToggleBtn">English</button>
+        <a href="/" class="btn btn-outline btn-sm" data-i18n="backToHome">العودة للمنصة</a>
+        <button type="button" class="btn btn-danger btn-sm hidden" id="adminLogoutBtn" data-i18n="logout">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 32px 20px;">
+    <!-- Admin Login Card -->
+    <section class="card" id="adminLoginCard" style="max-width: 460px; margin: 40px auto;">
+      <h1 class="card-title" data-i18n="adminLoginTitle">دخول المشرف عبر Gmail</h1>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;" data-i18n="adminGmailDesc">
+        لوحة التحكم مخصصة لحساب الإدارة عبر Google / Gmail: <strong class="mono">lotfiesmk@gmail.com</strong>
+      </p>
+      <div id="adminLoginAlert" class="alert alert-error hidden"></div>
+
+      <div id="adminGoogleOauthWrap" class="hidden" style="margin-bottom: 14px;">
+        <a href="/auth/google?state=admin" class="btn btn-google" style="width: 100%;" data-i18n="googleOauthBtn">
+          المتابعة باستخدام Google
+        </a>
+        <div style="text-align: center; margin: 12px 0; color: var(--muted); font-size: 0.82rem;">— OR —</div>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminEmail" data-i18n="modalEmailLabel">البريد الإلكتروني (Gmail)</label>
+          <input type="email" id="adminEmail" class="form-control mono" placeholder="lotfiesmk@gmail.com" required />
+        </div>
+        <button type="submit" class="btn btn-google" style="width: 100%;">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>
+          <span data-i18n="adminLoginBtn">دخول للوحة التحكم عبر Gmail</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+      <h1 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px;" data-i18n="adminTitle">
+        لوحة تحكم الإدارة — SweatFlexy DZ
+      </h1>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span data-i18n="statTotalOrders">إجمالي المعاملات</span>
+          <strong id="statTotalOrders">0</strong>
+        </div>
+        <div class="stat-card">
+          <span data-i18n="statPendingOrders">طلبات قيد الانتظار</span>
+          <strong id="statPendingOrders" style="color: var(--warning);">0</strong>
+        </div>
+        <div class="stat-card">
+          <span data-i18n="statCompletedOrders">تحويلات مكتملة</span>
+          <strong id="statCompletedOrders" style="color: var(--primary);">0</strong>
+        </div>
+        <div class="stat-card">
+          <span data-i18n="statTotalDzd">إجمالي الفليكسي (دج)</span>
+          <strong id="statTotalDzd">0 DZD</strong>
+        </div>
+        <div class="stat-card">
+          <span data-i18n="statTotalSweat">إجمالي SWEAT</span>
+          <strong id="statTotalSweat">0</strong>
+        </div>
+        <div class="stat-card">
+          <span data-i18n="statUniqueUsers">عدد الحسابات</span>
+          <strong id="statUniqueUsers">0</strong>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <section class="card" style="margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="filterTabs">
+            <button type="button" class="chip-btn active" data-status="" data-i18n="filterAll">الكل</button>
+            <button type="button" class="chip-btn" data-status="pending" data-i18n="statusPending">قيد المراجعة</button>
+            <button type="button" class="chip-btn" data-status="completed" data-i18n="statusCompleted">تم التحويل</button>
+            <button type="button" class="chip-btn" data-status="rejected" data-i18n="statusRejected">مرفوض</button>
+          </div>
+
+          <input
+            type="search"
+            id="searchOrdersInput"
+            class="form-control"
+            style="max-width: 320px;"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="بحث برقم الطلب، البريد، الهاتف أو المحفظة..."
+          />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colCode">رقم الطلب</th>
+                <th data-i18n="colUser">حساب Gmail</th>
+                <th data-i18n="colWallet">محفظة المرسل</th>
+                <th data-i18n="colOperator">الشبكة</th>
+                <th data-i18n="colPhone">رقم الهاتف</th>
+                <th data-i18n="colAmount">المبلغ (دج)</th>
+                <th data-i18n="colSweat">العملات (SWEAT)</th>
+                <th data-i18n="colStatus">الحالة</th>
+                <th data-i18n="colActions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings Panel -->
+      <section class="card">
+        <h2 class="card-title" data-i18n="settingsTitle">إعدادات الأسعار والرسوم</h2>
+        <div id="settingsAlert" class="alert alert-success hidden"></div>
+        <form id="settingsForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="setUsdToDzd">1 USD = ? DZD</label>
+            <input type="number" step="0.5" id="setUsdToDzd" class="form-control" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="setSweatOverride">SWEAT Override ($ / empty = live)</label>
+            <input type="number" step="0.00001" id="setSweatOverride" class="form-control" placeholder="Live market" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="setPlatformFeeUsd">Platform Fee ($)</label>
+            <input type="number" step="0.01" id="setPlatformFeeUsd" class="form-control" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="setFlexyFeeDzd">Flexy Fee (DZD)</label>
+            <input type="number" step="1" id="setFlexyFeeDzd" class="form-control" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="setMinAmountDzd">Min Amount (DZD)</label>
+            <input type="number" step="10" id="setMinAmountDzd" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="saveSettings">حفظ الإعدادات</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
