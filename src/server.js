@@ -79,6 +79,10 @@ if (hasGoogleOAuth) {
       (accessToken, refreshToken, profile, done) => {
         try {
           const email = profile.emails?.[0]?.value;
+
+if (!email) {
+  return done(new Error('Google account did not provide an email'));
+}
           const avatar = profile.photos?.[0]?.value || '';
           const user = upsertUser({
             email,
