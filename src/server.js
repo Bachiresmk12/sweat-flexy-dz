@@ -142,61 +142,42 @@ function requireAdmin(req, res, next) {
 }
 
 // --- AUTH ROUTES ---
-app.get('/auth/status', (req, res) => {
-  const user = getSessionUser(req);
-  res.json({
-    authenticated: Boolean(user),
-    user: user
-      ? {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          avatar: user.avatar,
-          walletAddress: user.wallet_address || ''
-        }
-      : null,
-    googleOAuthEnabled: hasGoogleOAuth,
-    isAdmin: isAdminUser(user)
-  });
-});
 
 if (hasGoogleOAuth) {
   app.get('/auth/google', (req, res, next) => {
-  app.get('/auth/google', (req, res, next) => {
-  const state = req.query.state === 'admin' ? 'admin' : 'user';
+    const state = req.query.state === 'admin' ? 'admin' : 'user';
 
-  passport.authenticate('google', {
-    scope: ['openid', 'profile', 'email'],
-    state: state,
-    prompt: 'select_account'
-  })(req, res, next);
-});
+    passport.authenticate('google', {
+      scope: ['openid', 'profile', 'email'],
+      state: state,
+      prompt: 'select_account'
+    })(req, res, next);
+  });
 
   app.get(
     '/auth/google/callback',
-    passport.authenticate('google', { failureRedirect: '/?auth=failed' }),
+    passport.authenticate('google', {
+      failureRedirect: '/?auth=failed'
+    }),
     (req, res) => {
       req.session.userId = req.user.id;
       req.session.isAdmin = isAdminUser(req.user);
+
       if (req.query.state === 'admin') {
         return res.redirect('/admin.html');
       }
+
       res.redirect('/');
     }
   );
 } else {
   app.get('/auth/google', (req, res) => {
     res.status(503).send(
-      'Google OAuth is not configured yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file.'
+      'Google OAuth is not configured. Check environment variables.'
     );
   });
 }
 
-app.post('/auth/logout', (req, res) => {
-  req.session.destroy(() => {
-    res.json({ ok: true });
-  });
-});
 
 // --- PUBLIC & EXCHANGE ROUTES ---
 app.get('/api/rates', async (req, res) => {
