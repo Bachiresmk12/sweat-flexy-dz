@@ -32,6 +32,7 @@ const hasGoogleOAuth = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
 );
 
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(
@@ -140,46 +141,34 @@ app.get('/auth/status', (req, res) => {
 });
 
 if (hasGoogleOAuth) {
-  app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+  app.get('/auth/google', (req, res, next) => {
+    const state = req.query.state === 'admin' ? 'admin' : 'user';
+    passport.authenticate('google', {
+      scope: ['profile', 'email'],
+      state,
+      prompt: 'select_account'
+    })(req, res, next);
+  });
+
   app.get(
     '/auth/google/callback',
     passport.authenticate('google', { failureRedirect: '/?auth=failed' }),
     (req, res) => {
       req.session.userId = req.user.id;
       req.session.isAdmin = isAdminUser(req.user);
-      if (isAdminUser(req.user) && req.query.state === 'admin') {
+      if (req.query.state === 'admin') {
         return res.redirect('/admin.html');
       }
       res.redirect('/');
     }
   );
+} else {
+  app.get('/auth/google', (req, res) => {
+    res.status(503).send(
+      'Google OAuth is not configured yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file.'
+    );
+  });
 }
-
-// Demo Gmail Login (for instant testing without Google Cloud keys)
-app.post('/auth/demo-login', (req, res) => {
-  const { email, name } = req.body;
-  const cleanEmail = String(email || '').trim().toLowerCase();
-  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    return res.status(400).json({ error: 'Valid Gmail address is required' });
-  }
-  const user = upsertUser({
-    email: cleanEmail,
-    name: String(name || '').trim() || cleanEmail.split('@')[0]
-  });
-  req.session.userId = user.id;
-  req.session.isAdmin = isAdminUser(user);
-  res.json({
-    authenticated: true,
-    isAdmin: isAdminUser(user),
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      avatar: user.avatar,
-      walletAddress: user.wallet_address || ''
-    }
-  });
-});
 
 app.post('/auth/logout', (req, res) => {
   req.session.destroy(() => {
@@ -283,25 +272,6 @@ app.get('/api/orders/my', requireAuth, (req, res) => {
 });
 
 // --- ADMIN ROUTES ---
-app.post('/api/admin/login', (req, res) => {
-  const { email, name } = req.body;
-  const cleanEmail = String(email || '').trim().toLowerCase();
-
-  if (cleanEmail !== ADMIN_EMAIL) {
-    return res.status(403).json({
-      error: `Access restricted to admin Gmail (${ADMIN_EMAIL})`
-    });
-  }
-
-  const user = upsertUser({
-    email: cleanEmail,
-    name: String(name || '').trim() || 'Admin'
-  });
-  req.session.userId = user.id;
-  req.session.isAdmin = true;
-  return res.json({ ok: true, user });
-});
-
 app.post('/api/admin/logout', (req, res) => {
   req.session.destroy(() => {
     res.json({ ok: true });

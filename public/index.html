@@ -257,37 +257,19 @@
     </div>
   </main>
 
-  <!-- Gmail Sign-In Modal -->
+  <!-- Google OAuth Sign-In Modal (shown if OAuth keys not yet configured) -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
       <div class="modal-header">
         <h3 data-i18n="modalGmailTitle">تسجيل الدخول عبر Google / Gmail</h3>
         <button type="button" class="close-btn" id="closeLoginModal">&times;</button>
       </div>
-      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;" data-i18n="modalGmailDesc">
-        أدخل بريدك الإلكتروني (Gmail) للدخول إلى حسابك وحفظ معاملاتك.
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;" data-i18n="modalGoogleConfigDesc">
+        تسجيل الدخول الحقيقي عبر Google OAuth غير مفعّل بعد على هذا الخادم. يرجى إضافة GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في ملف .env.
       </p>
-
-      <div id="googleOauthWrap" class="hidden" style="margin-bottom: 14px;">
-        <a href="/auth/google" class="btn btn-google" style="width: 100%;" data-i18n="googleOauthBtn">
-          المتابعة باستخدام Google
-        </a>
-        <div style="text-align: center; margin: 12px 0; color: var(--muted); font-size: 0.82rem;">— OR —</div>
-      </div>
-
-      <form id="demoLoginForm">
-        <div class="form-group">
-          <label for="loginEmail" data-i18n="modalEmailLabel">البريد الإلكتروني (Gmail)</label>
-          <input type="email" id="loginEmail" class="form-control mono" placeholder="example@gmail.com" required />
-        </div>
-        <div class="form-group">
-          <label for="loginName" data-i18n="modalNameLabel">الاسم الكامل</label>
-          <input type="text" id="loginName" class="form-control" placeholder="أحمد / Ahmed" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="modalSubmit">
-          دخول عبر Gmail
-        </button>
-      </form>
+      <a href="/auth/google" class="btn btn-google" style="width: 100%;" data-i18n="googleOauthBtn">
+        المتابعة باستخدام Google
+      </a>
     </div>
   </div>
 

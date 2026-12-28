@@ -7,10 +7,8 @@ const els = {
   langToggleBtn: document.getElementById('langToggleBtn'),
   adminLogoutBtn: document.getElementById('adminLogoutBtn'),
   adminLoginCard: document.getElementById('adminLoginCard'),
-  adminLoginForm: document.getElementById('adminLoginForm'),
   adminLoginAlert: document.getElementById('adminLoginAlert'),
-  adminEmail: document.getElementById('adminEmail'),
-  adminPassword: document.getElementById('adminPassword'),
+  adminGoogleLoginBtn: document.getElementById('adminGoogleLoginBtn'),
   adminDashboard: document.getElementById('adminDashboard'),
   statTotalOrders: document.getElementById('statTotalOrders'),
   statPendingOrders: document.getElementById('statPendingOrders'),
@@ -40,6 +38,20 @@ async function checkAdminSession() {
     showDashboard();
   } else {
     showLogin();
+    if (!data.googleOAuthEnabled) {
+      els.adminLoginAlert.textContent =
+        getLang() === 'ar'
+          ? 'يرجى إضافة GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في ملف .env لتفعيل الدخول الحقيقي عبر Google.'
+          : 'Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env to enable Google OAuth login.';
+      els.adminLoginAlert.classList.remove('hidden');
+      els.adminGoogleLoginBtn.classList.add('hidden');
+    } else if (data.authenticated && data.user?.email) {
+      els.adminLoginAlert.textContent =
+        getLang() === 'ar'
+          ? `أنت مسجل حالياً بحساب ${data.user.email}. لوحة التحكم مخصصة فقط لحساب lotfiesmk@gmail.com`
+          : `Signed in as ${data.user.email}. Control panel is restricted to lotfiesmk@gmail.com`;
+      els.adminLoginAlert.classList.remove('hidden');
+    }
   }
 }
 
@@ -156,25 +168,6 @@ els.langToggleBtn.addEventListener('click', () => {
   updateLangButton();
   if (!els.adminDashboard.classList.contains('hidden')) {
     loadOrders();
-  }
-});
-
-els.adminLoginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  els.adminLoginAlert.classList.add('hidden');
-  const res = await fetch('/api/admin/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: els.adminEmail.value
-    })
-  });
-  if (res.ok) {
-    showDashboard();
-  } else {
-    const data = await res.json();
-    els.adminLoginAlert.textContent = data.error || 'Access denied';
-    els.adminLoginAlert.classList.remove('hidden');
   }
 });
 

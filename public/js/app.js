@@ -15,10 +15,6 @@ const els = {
   gateLoginBtn: document.getElementById('gateLoginBtn'),
   loginModal: document.getElementById('loginModal'),
   closeLoginModal: document.getElementById('closeLoginModal'),
-  googleOauthWrap: document.getElementById('googleOauthWrap'),
-  demoLoginForm: document.getElementById('demoLoginForm'),
-  loginEmail: document.getElementById('loginEmail'),
-  loginName: document.getElementById('loginName'),
   senderWalletInput: document.getElementById('senderWalletInput'),
   amountDzdInput: document.getElementById('amountDzdInput'),
   operatorInput: document.getElementById('operatorInput'),
@@ -53,8 +49,12 @@ function updateLangButton() {
   els.langToggleBtn.textContent = lang === 'ar' ? 'English' : 'العربية';
 }
 
-function openLoginModal() {
-  els.loginModal.classList.add('open');
+function startGoogleLogin() {
+  if (state.googleOAuthEnabled) {
+    window.location.href = '/auth/google';
+  } else {
+    els.loginModal.classList.add('open');
+  }
 }
 
 function closeLoginModal() {
@@ -66,10 +66,6 @@ async function fetchAuthStatus() {
   const data = await res.json();
   state.user = data.user;
   state.googleOAuthEnabled = data.googleOAuthEnabled;
-
-  if (state.googleOAuthEnabled) {
-    els.googleOauthWrap.classList.remove('hidden');
-  }
 
   renderAuthUI();
   if (state.user) {
@@ -107,7 +103,7 @@ function renderAuthUI() {
         <span>${t('loginGmail')}</span>
       </button>
     `;
-    document.getElementById('navLoginBtn').addEventListener('click', openLoginModal);
+    document.getElementById('navLoginBtn').addEventListener('click', startGoogleLogin);
   }
 }
 
@@ -197,31 +193,10 @@ els.langToggleBtn.addEventListener('click', () => {
   if (state.user) fetchMyOrders();
 });
 
-els.gateLoginBtn.addEventListener('click', openLoginModal);
+els.gateLoginBtn.addEventListener('click', startGoogleLogin);
 els.closeLoginModal.addEventListener('click', closeLoginModal);
 els.loginModal.addEventListener('click', (e) => {
   if (e.target === els.loginModal) closeLoginModal();
-});
-
-els.demoLoginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const res = await fetch('/auth/demo-login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: els.loginEmail.value,
-      name: els.loginName.value
-    })
-  });
-  const data = await res.json();
-  if (res.ok) {
-    state.user = data.user;
-    closeLoginModal();
-    renderAuthUI();
-    await fetchMyOrders();
-  } else {
-    alert(data.error || 'Login failed');
-  }
 });
 
 // Amount chips
@@ -264,7 +239,7 @@ els.copyWalletBtn.addEventListener('click', async () => {
 els.submitOrderBtn.addEventListener('click', async () => {
   hideAlert();
   if (!state.user) {
-    openLoginModal();
+    startGoogleLogin();
     return;
   }
 

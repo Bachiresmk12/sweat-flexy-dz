@@ -32,29 +32,16 @@
   <main class="container" style="padding: 32px 20px;">
     <!-- Admin Login Card -->
     <section class="card" id="adminLoginCard" style="max-width: 460px; margin: 40px auto;">
-      <h1 class="card-title" data-i18n="adminLoginTitle">دخول المشرف عبر Gmail</h1>
+      <h1 class="card-title" data-i18n="adminLoginTitle">دخول المشرف عبر Google</h1>
       <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;" data-i18n="adminGmailDesc">
-        لوحة التحكم مخصصة لحساب الإدارة عبر Google / Gmail: <strong class="mono">lotfiesmk@gmail.com</strong>
+        لوحة التحكم مخصصة لحساب الإدارة عبر Google / Gmail: lotfiesmk@gmail.com
       </p>
       <div id="adminLoginAlert" class="alert alert-error hidden"></div>
 
-      <div id="adminGoogleOauthWrap" class="hidden" style="margin-bottom: 14px;">
-        <a href="/auth/google?state=admin" class="btn btn-google" style="width: 100%;" data-i18n="googleOauthBtn">
-          المتابعة باستخدام Google
-        </a>
-        <div style="text-align: center; margin: 12px 0; color: var(--muted); font-size: 0.82rem;">— OR —</div>
-      </div>
-
-      <form id="adminLoginForm">
-        <div class="form-group">
-          <label for="adminEmail" data-i18n="modalEmailLabel">البريد الإلكتروني (Gmail)</label>
-          <input type="email" id="adminEmail" class="form-control mono" placeholder="lotfiesmk@gmail.com" required />
-        </div>
-        <button type="submit" class="btn btn-google" style="width: 100%;">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>
-          <span data-i18n="adminLoginBtn">دخول للوحة التحكم عبر Gmail</span>
-        </button>
-      </form>
+      <a href="/auth/google?state=admin" class="btn btn-google" style="width: 100%;" id="adminGoogleLoginBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>
+        <span data-i18n="adminLoginBtn">دخول للوحة التحكم عبر Google</span>
+      </a>
     </section>
 
     <!-- Admin Dashboard -->
